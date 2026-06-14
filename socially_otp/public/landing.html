@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socially — Connect, Share, Belong</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #f0fdfa;
+      color: #064e3b;
+      overflow-x: hidden;
+    }
+
+    /* BG blobs */
+    .bg-blobs {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.25;
+      animation: floatBlob 10s ease-in-out infinite;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #6ee7b7; top: -150px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: #67e8f9; top: 20%; right: -100px; animation-delay: 4s; }
+    .blob-3 { width: 350px; height: 350px; background: #a7f3d0; bottom: -80px; left: 35%; animation-delay: 7s; }
+    @keyframes floatBlob {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(20px,-20px) scale(1.04); }
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 60px;
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-bottom: none;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; font-size: 20px; font-weight: 700; color: white;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: white;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+    .nav-links { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      padding: 8px 18px; border-radius: 9px; border: none;
+      background: rgba(255,255,255,0.15); color: white;
+      font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+    .btn-primary {
+      padding: 8px 20px; border-radius: 9px; border: none;
+      background: white;
+      color: #059669; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+
+    /* HERO */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 110px 60px 80px;
+      gap: 60px;
+    }
+    .hero-left { flex: 1; max-width: 560px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: white; border: 1px solid #a7f3d0;
+      border-radius: 30px; padding: 7px 16px;
+      font-size: 13px; color: #059669;
+      margin-bottom: 26px;
+      box-shadow: 0 2px 10px rgba(5,150,105,0.08);
+      animation: fadeUp 0.6s ease both;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22c55e; animation: pulse 1.5s infinite;
+      box-shadow: 0 0 6px #22c55e;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+    .hero-title {
+      font-size: 62px; font-weight: 700;
+      line-height: 1.08; margin-bottom: 22px;
+      color: #064e3b;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+    .hero-title .grad {
+      background: linear-gradient(135deg, #0891b2, #059669);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 17px; color: #6b7280; line-height: 1.7;
+      margin-bottom: 36px;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+    .hero-cta {
+      display: flex; gap: 12px; align-items: center;
+      margin-bottom: 44px;
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+    .btn-hero {
+      padding: 14px 30px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #0891b2, #059669);
+      color: white; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none;
+      box-shadow: 0 6px 24px rgba(8,145,178,0.3);
+      transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(8,145,178,0.4); }
+    .btn-outline {
+      padding: 14px 26px; border-radius: 12px;
+      border: 1.5px solid #a7f3d0; background: white;
+      color: #059669; font-size: 16px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: #059669; background: #ecfdf5; }
+
+    .hero-checks {
+      display: flex; flex-direction: column; gap: 12px;
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: #6b7280;
+    }
+    .check-icon {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #ecfdf5; border: 1px solid #a7f3d0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #059669; flex-shrink: 0;
+    }
+
+    /* HERO RIGHT */
+    .hero-right {
+      flex: 1; display: flex; justify-content: center; align-items: center;
+      position: relative;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+    .phone-wrap { position: relative; }
+    .phone-glow {
+      position: absolute; inset: -30px;
+      background: radial-gradient(ellipse, rgba(8,145,178,0.12), transparent 70%);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes glowPulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+    .phone-card {
+      position: relative; width: 340px;
+      background: white;
+      border: 1px solid #ccfbf1;
+      border-radius: 24px; padding: 22px;
+      box-shadow: 0 20px 60px rgba(8,145,178,0.12), 0 4px 16px rgba(5,150,105,0.06);
+    }
+
+    .phone-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .phone-logo {
+      font-size: 15px; font-weight: 700;
+      background: linear-gradient(135deg, #0891b2, #059669);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .phone-notif {
+      width: 30px; height: 30px; background: #ecfdf5;
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 14px; position: relative;
+      border: 1px solid #a7f3d0;
+    }
+    .notif-dot {
+      position: absolute; top: 4px; right: 4px;
+      width: 7px; height: 7px; background: #f43f5e;
+      border-radius: 50%; border: 1.5px solid white;
+    }
+
+    /* Stories */
+    .story-row { display: flex; gap: 14px; margin-bottom: 18px; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .story-ring {
+      width: 44px; height: 44px; border-radius: 50%; padding: 2px;
+      background: linear-gradient(135deg, #0891b2, #059669);
+    }
+    .story-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #ecfdf5;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #064e3b;
+      border: 2px solid white;
+    }
+    .story-name { font-size: 10px; color: #9ca3af; }
+
+    /* Posts */
+    .p-card {
+      background: #f0fdfa; border: 1px solid #ccfbf1;
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .p-header { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+    .p-av {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .p-name { font-size: 12px; font-weight: 600; color: #064e3b; }
+    .p-handle { font-size: 10px; color: #9ca3af; }
+    .p-text { font-size: 11px; color: #374151; line-height: 1.5; margin-bottom: 9px; }
+    .p-tag { color: #0891b2; }
+    .p-actions { display: flex; gap: 12px; align-items: center; }
+    .p-action {
+      font-size: 11px; color: #9ca3af;
+      display: flex; align-items: center; gap: 4px;
+      cursor: pointer; background: none; border: none; transition: color 0.15s;
+    }
+    .p-action:hover { color: #f43f5e; }
+    .p-action.liked { color: #f43f5e; }
+    .p-time { font-size: 10px; color: #d1d5db; margin-left: auto; }
+
+    /* Float cards */
+    .float-card {
+      position: absolute;
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 14px; padding: 12px 16px;
+      box-shadow: 0 8px 30px rgba(8,145,178,0.1);
+      animation: floatCard 4s ease-in-out infinite;
+    }
+    .fc1 { right: -55px; top: 30px; animation-delay: 0s; }
+    .fc2 { left: -65px; bottom: 70px; animation-delay: 2s; }
+    @keyframes floatCard { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    .fc-label { font-size: 9px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+    .fc-value { font-size: 20px; font-weight: 700; background: linear-gradient(135deg,#0891b2,#059669); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .fc-sub { font-size: 10px; color: #22c55e; margin-top: 2px; }
+
+    /* STATS */
+    .stats-bar {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center;
+      border-top: 1px solid #ccfbf1;
+      border-bottom: 1px solid #ccfbf1;
+      background: white;
+    }
+    .stat-block {
+      flex: 1; max-width: 220px;
+      text-align: center; padding: 32px 20px;
+      border-right: 1px solid #ccfbf1;
+    }
+    .stat-block:last-child { border-right: none; }
+    .stat-num {
+      font-size: 32px; font-weight: 700;
+      background: linear-gradient(135deg, #0891b2, #059669);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 13px; color: #9ca3af; margin-top: 5px; }
+
+    /* FEATURES */
+    .features {
+      position: relative; z-index: 1;
+      padding: 90px 60px; text-align: center;
+      background: #f0fdfa;
+    }
+    .section-tag {
+      display: inline-block;
+      background: #ecfdf5; border: 1px solid #a7f3d0;
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 12px; font-weight: 600; color: #059669;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 40px; font-weight: 700; margin-bottom: 14px; color: #064e3b;
+    }
+    .section-sub { font-size: 16px; color: #6b7280; max-width: 480px; margin: 0 auto 52px; line-height: 1.6; }
+
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 18px; max-width: 960px; margin: 0 auto;
+    }
+    .feat-card {
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 18px; padding: 28px 24px; text-align: left;
+      transition: all 0.3s; cursor: default;
+      box-shadow: 0 2px 10px rgba(8,145,178,0.04);
+    }
+    .feat-card:hover {
+      border-color: #6ee7b7; transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(8,145,178,0.1);
+    }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 16px;
+    }
+    .feat-card-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #064e3b; }
+    .feat-card-text { font-size: 13px; color: #6b7280; line-height: 1.6; }
+
+    /* CTA */
+    .cta-section {
+      position: relative; z-index: 1;
+      padding: 70px 60px 90px; text-align: center;
+      background: white;
+    }
+    .cta-box {
+      max-width: 640px; margin: 0 auto;
+      background: linear-gradient(135deg, #ecfdf5, #e0f2fe);
+      border: 1px solid #a7f3d0; border-radius: 24px;
+      padding: 56px 44px; position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ''; position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 150px;
+      background: radial-gradient(ellipse, rgba(8,145,178,0.12), transparent 70%);
+    }
+    .cta-title { font-size: 38px; font-weight: 700; color: #064e3b; margin-bottom: 14px; position: relative; }
+    .cta-sub { font-size: 16px; color: #6b7280; margin-bottom: 32px; position: relative; }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; position: relative; }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 1;
+      padding: 26px 60px;
+      border-top: 1px solid #ccfbf1;
+      display: flex; align-items: center; justify-content: space-between;
+      background: white;
+    }
+    .footer-logo {
+      font-size: 16px; font-weight: 700;
+      background: linear-gradient(135deg, #0891b2, #059669);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-text { font-size: 13px; color: #9ca3af; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 14px 20px; }
+      .hero { flex-direction: column; padding: 100px 20px 60px; gap: 40px; }
+      .hero-title { font-size: 40px; }
+      .hero-right { display: none; }
+      .feat-grid { grid-template-columns: 1fr 1fr; }
+      .features, .cta-section { padding: 60px 20px; }
+      footer { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-icon">✦</div>
+    Socially
+  </a>
+  <div class="nav-links">
+    <a href="/login" class="btn-ghost">Sign in</a>
+    <a href="/signup" class="btn-primary">Get started free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">
+      <span class="live-dot"></span>
+      2,400+ people online right now
+    </div>
+    <h1 class="hero-title">
+      Your space to<br>
+      <span class="grad">connect & share</span><br>
+      with the world.
+    </h1>
+    <p class="hero-sub">
+      Socially is where real conversations happen. Post your thoughts, follow people who inspire you, and build your community — all in one beautiful space.
+    </p>
+    <div class="hero-cta">
+      <a href="/signup" class="btn-hero">Join for free →</a>
+      <a href="/login" class="btn-outline">Sign in</a>
+    </div>
+    <div class="hero-checks">
+      <div class="check-row"><div class="check-icon">✓</div> Free forever — no hidden charges</div>
+      <div class="check-row"><div class="check-icon">✓</div> Posts, comments, likes & real-time feed</div>
+      <div class="check-row"><div class="check-icon">✓</div> Follow system with rich user profiles</div>
+      <div class="check-row"><div class="check-icon">✓</div> Explore trending content & hashtags</div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="phone-wrap">
+      <div class="phone-glow"></div>
+
+      <div class="float-card fc1">
+        <div class="fc-label">New followers</div>
+        <div class="fc-value">+248</div>
+        <div class="fc-sub">↑ 12% this week</div>
+      </div>
+      <div class="float-card fc2">
+        <div class="fc-label">Posts today</div>
+        <div class="fc-value">1.2K</div>
+        <div class="fc-sub">🔥 Trending now</div>
+      </div>
+
+      <div class="phone-card">
+        <div class="phone-topbar">
+          <div class="phone-logo">✦ Socially</div>
+          <div class="phone-notif">🔔<div class="notif-dot"></div></div>
+        </div>
+
+        <div class="story-row">
+          <div class="story-item">
+            <div class="story-ring"><div class="story-inner">AK</div></div>
+            <span class="story-name">aanya</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"><div class="story-inner">RS</div></div>
+            <span class="story-name">rohan</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="story-inner">PM</div></div>
+            <span class="story-name">priya</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring" style="background:linear-gradient(135deg,#0891b2,#059669)"><div class="story-inner">VS</div></div>
+            <span class="story-name">vikram</span>
+          </div>
+        </div>
+
+        <div class="p-card">
+          <div class="p-header">
+            <div class="p-av" style="background:linear-gradient(135deg,#0891b2,#059669)">AK</div>
+            <div>
+              <div class="p-name">Aanya Kapoor</div>
+              <div class="p-handle">@aanya_k</div>
+            </div>
+          </div>
+          <div class="p-text">Golden hour in Rajasthan! 🌅 The colors are absolutely magical. <span class="p-tag">#travel</span> <span class="p-tag">#india</span></div>
+          <div class="p-actions">
+            <button class="p-action" id="lb1" onclick="toggleLike('lb1','23')">🤍 23</button>
+            <span class="p-action">💬 5</span>
+            <span class="p-time">2h ago</span>
+          </div>
+        </div>
+
+        <div class="p-card">
+          <div class="p-header">
+            <div class="p-av" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">RS</div>
+            <div>
+              <div class="p-name">Rohan Sharma</div>
+              <div class="p-handle">@rohan_dev</div>
+            </div>
+          </div>
+          <div class="p-text">Just shipped real-time notifications 🚀 Three days of debugging but finally working! <span class="p-tag">#coding</span></div>
+          <div class="p-actions">
+            <button class="p-action" id="lb2" onclick="toggleLike('lb2','41')">🤍 41</button>
+            <span class="p-action">💬 12</span>
+            <span class="p-time">5h ago</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+          <span style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:20px;padding:4px 11px;font-size:11px;color:#059669;">#travel</span>
+          <span style="background:#e0f2fe;border:1px solid #bae6fd;border-radius:20px;padding:4px 11px;font-size:11px;color:#0891b2;">#coding</span>
+          <span style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:20px;padding:4px 11px;font-size:11px;color:#059669;">#art</span>
+          <span style="background:#e0f2fe;border:1px solid #bae6fd;border-radius:20px;padding:4px 11px;font-size:11px;color:#0891b2;">#india</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-block">
+    <div class="stat-num">12K+</div>
+    <div class="stat-label">Active Users</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Posts Shared</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">200K+</div>
+    <div class="stat-label">Connections Made</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Stories Told</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-tag">Why Socially?</div>
+  <h2 class="section-title">Everything you need to <span style="background:linear-gradient(135deg,#0891b2,#059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">connect</span></h2>
+  <p class="section-sub">A clean, focused platform built for real conversations and genuine connections.</p>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#ecfdf5;">✍️</div>
+      <div class="feat-card-title">Express Yourself</div>
+      <div class="feat-card-text">Share your thoughts, stories, and moments with a community that actually listens.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#e0f2fe;">❤️</div>
+      <div class="feat-card-title">Real Engagement</div>
+      <div class="feat-card-text">Likes, comments, and follows that mean something — no bots, no hidden algorithms.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#ecfdf5;">🔭</div>
+      <div class="feat-card-title">Explore & Discover</div>
+      <div class="feat-card-text">Find trending content, discover new creators, and explore hashtags you love.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#e0f2fe;">👤</div>
+      <div class="feat-card-title">Rich Profiles</div>
+      <div class="feat-card-text">Your profile is your identity. Showcase your posts, followers, and your unique story.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#ecfdf5;">🔒</div>
+      <div class="feat-card-title">Secure Signup</div>
+      <div class="feat-card-text">OTP email verification ensures every account is real and your community stays safe.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:#e0f2fe;">⚡</div>
+      <div class="feat-card-title">Fast & Beautiful</div>
+      <div class="feat-card-text">A clean light UI that feels great to use, whether you're posting or just browsing.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box">
+    <h2 class="cta-title">Ready to join?</h2>
+    <p class="cta-sub">It's free, takes 30 seconds, and your community is waiting.</p>
+    <div class="cta-btns">
+      <a href="/signup" class="btn-hero">Create your account →</a>
+      <a href="/login" class="btn-outline">Already have one? Sign in</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">✦ Socially</div>
+  <div class="footer-text">Made with ❤️ · Free forever</div>
+</footer>
+
+<script>
+  fetch('/api/auth/me').then(r=>r.json()).then(d => {
+    if (d.loggedIn) window.location.href = '/home';
+  }).catch(()=>{});
+
+  function toggleLike(id, count) {
+    const btn = document.getElementById(id);
+    const liked = btn.classList.contains('liked');
+    btn.innerHTML = liked ? '🤍 ' + count : '❤️ ' + (parseInt(count)+1);
+    btn.classList.toggle('liked');
+  }
+</script>
+</body>
+</html>

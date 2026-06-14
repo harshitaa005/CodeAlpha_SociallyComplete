@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Socially</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #f0fdfa; min-height: 100vh; display: flex;
+    }
+
+    .bg-blobs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.22; animation: floatBlob 10s ease-in-out infinite; }
+    .blob-1 { width: 450px; height: 450px; background: #6ee7b7; top: -120px; left: -80px; }
+    .blob-2 { width: 350px; height: 350px; background: #67e8f9; bottom: -80px; right: -80px; animation-delay: 5s; }
+    @keyframes floatBlob { 0%,100%{transform:translate(0,0);} 50%{transform:translate(15px,-15px);} }
+
+    .auth-wrap { position: relative; z-index: 1; display: flex; width: 100%; min-height: 100vh; }
+
+    /* LEFT */
+    .left-panel {
+      width: 420px; flex-shrink: 0;
+      background: linear-gradient(160deg, #0891b2 0%, #059669 100%);
+      padding: 50px 44px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .left-panel::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .left-content { position: relative; }
+    .left-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; font-size: 22px; font-weight: 700; margin-bottom: 48px; }
+    .left-logo-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 16px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+    .left-title { font-size: 32px; font-weight: 700; color: white; line-height: 1.2; margin-bottom: 16px; }
+    .left-sub { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.6; margin-bottom: 40px; }
+    .left-features { display: flex; flex-direction: column; gap: 16px; }
+    .left-feat { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,0.9); font-size: 14px; }
+    .left-feat-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); }
+    .left-bottom { position: relative; font-size: 12px; color: rgba(255,255,255,0.5); }
+
+    /* RIGHT */
+    .right-panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 60px; }
+    .form-box { width: 100%; max-width: 440px; }
+    .form-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #064e3b; font-size: 18px; font-weight: 700; margin-bottom: 28px; }
+    .form-logo-icon { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #0891b2, #059669); display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; }
+
+    /* Step indicator */
+    .step-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .step-dot.active { background: linear-gradient(135deg, #0891b2, #059669); color: white; }
+    .step-dot.done { background: #ecfdf5; color: #059669; border: 1.5px solid #a7f3d0; }
+    .step-dot.pending { background: white; color: #9ca3af; border: 1.5px solid #ccfbf1; }
+    .step-line { flex: 1; height: 2px; background: #ccfbf1; border-radius: 2px; }
+    .step-line.done { background: linear-gradient(90deg, #0891b2, #059669); }
+
+    .form-title { font-size: 24px; font-weight: 700; color: #064e3b; margin-bottom: 6px; }
+    .form-sub { font-size: 14px; color: #6b7280; margin-bottom: 22px; }
+    .form-sub a { color: #059669; text-decoration: none; font-weight: 500; }
+    .form-sub a:hover { text-decoration: underline; }
+
+    .msg-box {
+      border-radius: 10px; padding: 11px 15px;
+      font-size: 13px; margin-bottom: 14px; display: none;
+    }
+    .msg-box.show { display: block; }
+    .msg-box.error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+    .msg-box.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 15px;
+      background: white; border: 1.5px solid #ccfbf1;
+      border-radius: 10px; font-size: 14px; color: #064e3b;
+      outline: none; transition: all 0.2s; font-family: inherit;
+    }
+    .form-group input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+    .form-group input::placeholder { color: #9ca3af; }
+
+    .btn-submit {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #0891b2, #059669);
+      color: white; font-size: 15px; font-weight: 600;
+      border: none; border-radius: 11px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(8,145,178,0.25);
+      transition: all 0.2s; margin-top: 4px;
+    }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(8,145,178,0.35); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-ghost {
+      width: 100%; padding: 11px;
+      background: white; border: 1.5px solid #ccfbf1;
+      color: #059669; font-size: 14px; font-weight: 500;
+      border-radius: 11px; cursor: pointer;
+      margin-top: 10px; transition: all 0.2s; font-family: inherit;
+    }
+    .btn-ghost:hover { background: #ecfdf5; border-color: #a7f3d0; }
+
+    /* OTP boxes */
+    .otp-wrap { margin: 22px 0; }
+    .email-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 20px; padding: 7px 16px;
+      font-size: 13px; color: #374151; margin-bottom: 18px;
+    }
+    .otp-boxes { display: flex; gap: 10px; justify-content: center; }
+    .otp-box {
+      width: 50px; height: 56px;
+      background: white; border: 2px solid #ccfbf1;
+      border-radius: 12px; text-align: center;
+      font-size: 22px; font-weight: 700; color: #064e3b;
+      outline: none; transition: all 0.2s; font-family: inherit;
+    }
+    .otp-box:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+    .otp-box.filled { border-color: #6ee7b7; background: #f0fdfa; }
+
+    .otp-timer { text-align: center; font-size: 13px; color: #9ca3af; margin-bottom: 8px; }
+    .otp-timer span { color: #059669; font-weight: 600; }
+    .resend-btn { background: none; border: none; color: #0891b2; font-size: 13px; cursor: pointer; font-family: inherit; text-decoration: underline; }
+    .resend-btn:disabled { color: #9ca3af; text-decoration: none; cursor: default; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    @media (max-width: 768px) {
+      .left-panel { display: none; }
+      .right-panel { padding: 30px 20px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+</div>
+
+<div class="auth-wrap">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="left-content">
+      <a class="left-logo" href="/">
+        <div class="left-logo-icon">✦</div>
+        Socially
+      </a>
+      <div class="left-title">Join your community today</div>
+      <div class="left-sub">Thousands of people are already connecting, sharing, and belonging on Socially.</div>
+      <div class="left-features">
+        <div class="left-feat"><div class="left-feat-icon">✦</div> Free forever — no hidden fees</div>
+        <div class="left-feat"><div class="left-feat-icon">💬</div> Posts, comments & likes</div>
+        <div class="left-feat"><div class="left-feat-icon">👥</div> Follow system & rich profiles</div>
+        <div class="left-feat"><div class="left-feat-icon">🔒</div> Email OTP verification</div>
+      </div>
+    </div>
+    <div class="left-bottom">By signing up you agree to our Terms of Service.</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="form-box">
+      <a class="form-logo" href="/">
+        <div class="form-logo-icon">✦</div>
+        Socially
+      </a>
+
+      <!-- Step bar -->
+      <div class="step-bar">
+        <div class="step-dot active" id="dot1">1</div>
+        <div class="step-line" id="line1"></div>
+        <div class="step-dot pending" id="dot2">2</div>
+      </div>
+
+      <div class="msg-box error" id="errorMsg"></div>
+      <div class="msg-box success" id="successMsg"></div>
+
+      <!-- STEP 1 -->
+      <div class="step active" id="step1">
+        <div class="form-title">Create your account</div>
+        <div class="form-sub">Already have one? <a href="/login">Sign in here</a></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="Aanya Kapoor" />
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="aanya_k" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Min 6 characters" />
+        </div>
+
+        <button class="btn-submit" id="sendOtpBtn" onclick="sendOtp()">Send OTP →</button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step" id="step2">
+        <div class="form-title">Verify your email</div>
+        <div class="form-sub" style="margin-bottom:16px;">We sent a 6-digit code to</div>
+
+        <div class="email-chip">📧 <span id="emailDisplay"></span></div>
+
+        <div class="otp-wrap">
+          <div class="otp-boxes">
+            <input class="otp-box" maxlength="1" id="o1" oninput="otpInput(this,null,'o2')" onkeydown="otpBack(event,this,null)" />
+            <input class="otp-box" maxlength="1" id="o2" oninput="otpInput(this,'o1','o3')" onkeydown="otpBack(event,this,'o1')" />
+            <input class="otp-box" maxlength="1" id="o3" oninput="otpInput(this,'o2','o4')" onkeydown="otpBack(event,this,'o2')" />
+            <input class="otp-box" maxlength="1" id="o4" oninput="otpInput(this,'o3','o5')" onkeydown="otpBack(event,this,'o3')" />
+            <input class="otp-box" maxlength="1" id="o5" oninput="otpInput(this,'o4','o6')" onkeydown="otpBack(event,this,'o4')" />
+            <input class="otp-box" maxlength="1" id="o6" oninput="otpInput(this,'o5',null)" onkeydown="otpBack(event,this,'o5')" />
+          </div>
+        </div>
+
+        <div class="otp-timer">Code expires in <span id="timerDisplay">10:00</span></div>
+        <div style="text-align:center;margin-bottom:18px;">
+          <button class="resend-btn" id="resendBtn" onclick="resendOtp()" disabled>Resend OTP</button>
+        </div>
+
+        <button class="btn-submit" onclick="verifyOtp()">Verify & Create Account ✓</button>
+        <button class="btn-ghost" onclick="goBack()">← Change email</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let timerInterval = null;
+let pendingEmail = '';
+
+function otpInput(el, prevId, nextId) {
+  el.value = el.value.replace(/[^0-9]/g, '');
+  if (el.value) { el.classList.add('filled'); if (nextId) document.getElementById(nextId).focus(); }
+  else el.classList.remove('filled');
+}
+function otpBack(e, el, prevId) {
+  if (e.key === 'Backspace' && !el.value && prevId) document.getElementById(prevId).focus();
+}
+function getOTP() {
+  return ['o1','o2','o3','o4','o5','o6'].map(id => document.getElementById(id).value).join('');
+}
+
+async function sendOtp() {
+  const fullName = document.getElementById('fullName').value.trim();
+  const username = document.getElementById('username').value.trim().replace('@','');
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('errorMsg');
+  errEl.classList.remove('show');
+
+  if (!fullName || !username || !email || !password) {
+    errEl.textContent = 'Please fill in all fields.';
+    errEl.classList.add('show'); return;
+  }
+
+  const btn = document.getElementById('sendOtpBtn');
+  btn.textContent = 'Sending...'; btn.disabled = true;
+
+  const res = await fetch('/api/auth/send-otp', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, username, email, password })
+  });
+  const data = await res.json();
+  btn.textContent = 'Send OTP →'; btn.disabled = false;
+
+  if (data.success) {
+    pendingEmail = email;
+    document.getElementById('emailDisplay').textContent = email;
+    showStep2();
+  } else {
+    errEl.textContent = data.message || 'Something went wrong.';
+    errEl.classList.add('show');
+  }
+}
+
+function showStep2() {
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('errorMsg').classList.remove('show');
+  document.getElementById('dot1').className = 'step-dot done';
+  document.getElementById('dot2').className = 'step-dot active';
+  document.getElementById('line1').classList.add('done');
+  document.getElementById('o1').focus();
+  startTimer(600);
+}
+
+function goBack() {
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('dot1').className = 'step-dot active';
+  document.getElementById('dot2').className = 'step-dot pending';
+  document.getElementById('line1').classList.remove('done');
+  clearInterval(timerInterval);
+  ['o1','o2','o3','o4','o5','o6'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = ''; el.classList.remove('filled');
+  });
+}
+
+async function verifyOtp() {
+  const otp = getOTP();
+  const errEl = document.getElementById('errorMsg');
+  errEl.classList.remove('show');
+
+  if (otp.length < 6) {
+    errEl.textContent = 'Please enter all 6 digits.';
+    errEl.classList.add('show'); return;
+  }
+
+  const res = await fetch('/api/auth/verify-otp', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: pendingEmail, otp })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    clearInterval(timerInterval);
+    const succEl = document.getElementById('successMsg');
+    succEl.textContent = '✅ Email verified! Redirecting to login...';
+    succEl.classList.add('show');
+    setTimeout(() => window.location.href = '/login', 1500);
+  } else {
+    errEl.textContent = data.message || 'Invalid OTP.';
+    errEl.classList.add('show');
+  }
+}
+
+async function resendOtp() {
+  const btn = document.getElementById('resendBtn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  const res = await fetch('/api/auth/resend-otp', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: pendingEmail })
+  });
+  const data = await res.json();
+  if (data.success) {
+    startTimer(600);
+    ['o1','o2','o3','o4','o5','o6'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id).classList.remove('filled');
+    });
+    document.getElementById('o1').focus();
+    const s = document.getElementById('successMsg');
+    s.textContent = '📧 New OTP sent!'; s.classList.add('show');
+    setTimeout(() => s.classList.remove('show'), 3000);
+  }
+  btn.textContent = 'Resend OTP';
+}
+
+function startTimer(seconds) {
+  clearInterval(timerInterval);
+  const resendBtn = document.getElementById('resendBtn');
+  resendBtn.disabled = true;
+  let remaining = seconds;
+  timerInterval = setInterval(() => {
+    remaining--;
+    const m = Math.floor(remaining/60).toString().padStart(2,'0');
+    const s = (remaining%60).toString().padStart(2,'0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timerDisplay').textContent = 'Expired';
+      resendBtn.disabled = false;
+    }
+    if (remaining <= (seconds - 30)) resendBtn.disabled = false;
+  }, 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('step1').classList.contains('active')) sendOtp();
+    else verifyOtp();
+  }
+});
+</script>
+</body>
+</html>

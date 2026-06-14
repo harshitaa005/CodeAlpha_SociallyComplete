@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Socially</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: #f0fdfa; color: #064e3b; min-height: 100vh; }
+
+    /* ── TOP NAVBAR ── */
+    .topnav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-bottom: none;
+      gap: 16px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none; font-size: 18px; font-weight: 700; color: white;
+      flex-shrink: 0;
+    }
+    .nav-logo-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg,#0891b2,#059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: white;
+      box-shadow: 0 2px 8px rgba(8,145,178,0.25);
+    }
+    .nav-search-wrap { flex: 1; max-width: 360px; position: relative; }
+    .nav-search-input {
+      width: 100%; padding: 9px 16px 9px 38px;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 24px; font-size: 13px; color: white;
+      outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .nav-search-input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.2); }
+    .nav-search-input::placeholder { color: rgba(255,255,255,0.6); }
+    .nav-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+    .search-dropdown {
+      position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(8,145,178,0.1); z-index: 200;
+    }
+    .search-dd-title { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; padding: 10px 14px 6px; }
+    .search-result-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; cursor: pointer; transition: background 0.15s;
+    }
+    .search-result-item:hover { background: #f0fdfa; }
+    .sr-name { font-size: 13px; font-weight: 600; color: #064e3b; }
+    .sr-handle { font-size: 11px; color: #9ca3af; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      font-size: 16px; cursor: pointer; position: relative; transition: background 0.15s;
+    }
+    .nav-icon-btn:hover { background: rgba(255,255,255,0.25); }
+    .nav-icon-btn:hover { background: #ecfdf5; }
+    .notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: #f43f5e; border-radius: 50%; border: 1.5px solid white; }
+    .profile-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg,#0891b2,#059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: white; cursor: pointer;
+      border: 2px solid #a7f3d0; flex-shrink: 0; transition: box-shadow 0.15s;
+    }
+    .profile-btn:hover { box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+
+    /* Profile dropdown */
+    .profile-dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 16px; padding: 12px;
+      width: 210px; box-shadow: 0 8px 28px rgba(8,145,178,0.12);
+      z-index: 200; display: none;
+    }
+    .profile-dropdown.open { display: block; }
+    .pd-user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 8px 12px; margin-bottom: 8px;
+      border-bottom: 1px solid #ccfbf1;
+    }
+    .pd-name { font-size: 13px; font-weight: 600; color: #064e3b; }
+    .pd-handle { font-size: 11px; color: #9ca3af; }
+    .pd-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 10px;
+      font-size: 13px; color: #374151; cursor: pointer; transition: all 0.15s;
+    }
+    .pd-item:hover { background: #f0fdfa; color: #059669; }
+    .pd-item.logout { color: #9ca3af; }
+    .pd-item.logout:hover { background: #fef2f2; color: #dc2626; }
+
+    /* ── FEED TABS ── */
+    .feed-tabs-bar {
+      position: fixed; top: 57px; left: 0; right: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center;
+      gap: 4px; padding: 10px 20px;
+      background: rgba(240,253,250,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #ccfbf1;
+    }
+    .feed-tab {
+      padding: 7px 22px; border-radius: 9px; border: none;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      background: transparent; color: #6b7280; font-family: inherit; transition: all 0.15s;
+    }
+    .feed-tab.active { background: white; color: #059669; font-weight: 600; box-shadow: 0 1px 6px rgba(5,150,105,0.1); }
+
+    /* ── MAIN LAYOUT ── */
+    .page-wrap {
+      max-width: 960px; margin: 0 auto;
+      padding-top: 112px;
+      display: grid; grid-template-columns: 1fr 280px; gap: 20px;
+      padding-left: 20px; padding-right: 20px; padding-bottom: 40px;
+    }
+
+    /* ── FEED ── */
+    .feed { min-width: 0; }
+
+    /* Composer */
+    .composer {
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 16px; padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(8,145,178,0.04);
+    }
+    .composer-inner { display: flex; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg,#0891b2,#059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: white; flex-shrink: 0;
+      overflow: hidden; text-transform: uppercase;
+    }
+    .avatar-sm { width: 30px; height: 30px; font-size: 11px; }
+    .composer-right { flex: 1; }
+    .composer-textarea {
+      width: 100%; background: #f0fdfa; border: 1.5px solid #ccfbf1;
+      border-radius: 12px; padding: 11px 14px;
+      font-size: 14px; color: #064e3b;
+      font-family: inherit; resize: none; outline: none; transition: border-color 0.2s;
+    }
+    .composer-textarea:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.08); }
+    .composer-textarea::placeholder { color: #9ca3af; }
+    .composer-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .btn-post {
+      padding: 9px 24px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg,#0891b2,#059669);
+      color: white; font-size: 13px; font-weight: 600;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(8,145,178,0.2);
+      transition: all 0.2s; font-family: inherit;
+    }
+    .btn-post:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(8,145,178,0.3); }
+
+    /* Post card */
+    .post-card {
+      background: white; border: 1px solid #ccfbf1;
+      border-radius: 16px; padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(8,145,178,0.03);
+      transition: box-shadow 0.2s;
+    }
+    .post-card:hover { box-shadow: 0 4px 18px rgba(8,145,178,0.08); }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .post-user-name { font-size: 13px; font-weight: 600; color: #064e3b; cursor: pointer; }
+    .post-user-name:hover { color: #059669; }
+    .post-handle { font-size: 11px; color: #9ca3af; }
+    .post-time { font-size: 11px; color: #d1d5db; margin-left: auto; }
+    .post-text { font-size: 14px; color: #374151; line-height: 1.65; margin-bottom: 12px; }
+    .post-tag { color: #0891b2; font-weight: 500; }
+    .post-actions { display: flex; gap: 8px; }
+    .post-action-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: 9px; border: none;
+      background: #f0fdfa; color: #6b7280;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .post-action-btn:hover { background: #ecfdf5; color: #059669; }
+    .post-action-btn.liked { background: #fef2f2; color: #f43f5e; }
+    /* Post Image */
+.post-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  display: block;
+}
+.post-image:hover { opacity: 0.88; }
+
+/* Lightbox */
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+#lightbox.active { display: flex; }
+#lightbox img {
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+#lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+    /* Comments */
+    .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ccfbf1; }
+    .comment-item { display: flex; gap: 8px; margin-bottom: 8px; }
+    .comment-body { flex: 1; background: #f0fdfa; border-radius: 10px; padding: 8px 12px; }
+    .comment-author { font-size: 11px; font-weight: 600; color: #064e3b; margin-bottom: 3px; }
+    .comment-text { font-size: 12px; color: #374151; line-height: 1.4; }
+    .comment-input-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .comment-input {
+      flex: 1; padding: 8px 12px;
+      background: #f0fdfa; border: 1.5px solid #ccfbf1;
+      border-radius: 10px; font-size: 12px; color: #064e3b;
+      outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .comment-input:focus { border-color: #059669; }
+    .comment-send {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: linear-gradient(135deg,#0891b2,#059669);
+      color: white; cursor: pointer; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hidden { display: none !important; }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel { position: sticky; top: 112px; height: fit-content; }
+    .panel-section { background: white; border: 1px solid #ccfbf1; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .panel-title { font-size: 12px; font-weight: 700; color: #064e3b; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+    .suggestion-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; margin-bottom: 4px; cursor: pointer; transition: background 0.15s; }
+    .suggestion-item:hover { background: #f0fdfa; }
+    .sug-name { font-size: 13px; font-weight: 600; color: #064e3b; }
+    .sug-handle { font-size: 11px; color: #9ca3af; }
+    .follow-btn {
+      margin-left: auto; padding: 5px 12px; border-radius: 8px; border: none;
+      background: linear-gradient(135deg,#0891b2,#059669); color: white;
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(8,145,178,0.2); font-family: inherit;
+    }
+    .follow-btn.following { background: #f0fdfa; color: #059669; border: 1px solid #a7f3d0; box-shadow: none; }
+    .tag-pill {
+      display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0;
+      color: #059669; border-radius: 20px; padding: 5px 12px;
+      font-size: 12px; margin: 3px 3px 0 0; cursor: pointer; transition: all 0.15s;
+    }
+    .tag-pill:hover { background: #059669; color: white; border-color: #059669; }
+    .tag-pill.blue { background: #e0f2fe; border-color: #bae6fd; color: #0891b2; }
+    .tag-pill.blue:hover { background: #0891b2; color: white; }
+
+    /* Loading / empty */
+    .loading { text-align: center; padding: 40px; color: #9ca3af; font-size: 14px; }
+    .spinner { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ccfbf1; border-top-color: #059669; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state { text-align: center; padding: 50px 20px; }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-title { font-size: 16px; font-weight: 600; color: #064e3b; margin-bottom: 6px; }
+    .empty-sub { font-size: 13px; color: #9ca3af; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #064e3b; color: white; padding: 12px 24px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; box-shadow: 0 6px 20px rgba(6,78,59,0.25);
+      opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<div id="lightbox" onclick="closeLightbox()">
+  <span id="lightbox-close">&times;</span>
+  <img id="lightbox-img" src="" alt="post image">
+</div>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="topnav">
+  <a class="nav-logo" href="/home">
+    <div class="nav-logo-icon">✦</div>
+    Socially
+  </a>
+
+  <div class="nav-search-wrap">
+    <span class="nav-search-icon">🔍</span>
+    <input class="nav-search-input" type="text" id="searchInput" placeholder="Search people, posts..." oninput="searchUsers(this.value)" autocomplete="off" />
+    <div class="search-dropdown hidden" id="searchDropdown"></div>
+  </div>
+
+  <div class="nav-right">
+    <div class="nav-icon-btn" id="notifBtn">🔔<div class="notif-dot" id="notifDot" style="display:none"></div></div>
+    <div style="position:relative;">
+      <div class="profile-btn" id="profileBtn" onclick="toggleProfileDropdown()"></div>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="pd-user">
+          <div class="avatar avatar-sm" id="pdAvatar"></div>
+          <div>
+            <div class="pd-name" id="pdName"></div>
+            <div class="pd-handle" id="pdHandle"></div>
+          </div>
+        </div>
+        <div class="pd-item" onclick="goProfile()">👤 View Profile</div>
+        <div class="pd-item logout" onclick="logout()">🚪 Log Out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- FEED TABS -->
+<div class="feed-tabs-bar">
+ <button class="feed-tab active" id="tabFollowing" onclick="setTab('following')">Following</button>
+  <button class="feed-tab" id="tabExplore" onclick="setTab('explore')">Explore</button>
+  <button class="feed-tab" id="tabDiscover" onclick="setTab('discover')">Discover 👥</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page-wrap">
+
+  <!-- FEED -->
+  <div class="feed">
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="avatar" id="composerAvatar"></div>
+        <div class="composer-right">
+          <textarea class="composer-textarea" id="postText" placeholder="What's on your mind?" rows="3"></textarea>
+          <div class="composer-footer">
+            <button class="btn-post" onclick="createPost()">Post →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="postsContainer">
+      <div class="loading"><div class="spinner"></div>Loading posts...</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    
+    <div class="panel-section">
+      <div class="panel-title">Recent Activity</div>
+      <div id="recentActivity">
+        <div class="loading" style="padding:12px 0;"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+let currentTab = 'forYou';
+
+window.onload = async () => {
+  const res = await fetch('/api/auth/me');
+  const data = await res.json();
+  if (!data.loggedIn) return window.location.href = '/login';
+  currentUser = data.user;
+  setupUI();
+  loadPosts('following');
+  loadSuggestions();
+  loadUserStats();
+};
+
+function setupUI() {
+  const u = currentUser;
+  const init = u.fullName[0].toUpperCase();
+  document.getElementById('profileBtn').textContent = init;
+  document.getElementById('composerAvatar').textContent = init;
+  document.getElementById('pdAvatar').textContent = init;
+  document.getElementById('pdName').textContent = u.fullName;
+  document.getElementById('pdHandle').textContent = '@' + u.username;
+  document.getElementById('postText').placeholder = `What's on your mind, ${u.fullName.split(' ')[0]}?`;
+}
+
+async function loadUserStats() {
+  const res = await fetch('/api/posts/user/' + currentUser.username);
+  const data = await res.json();
+}
+
+function toggleProfileDropdown() {
+  document.getElementById('profileDropdown').classList.toggle('open');
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  ['following','explore','discover'].forEach(t => {
+    const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (el) el.classList.remove('active');
+  });
+  const el = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (el) el.classList.add('active');
+  loadPosts(tab);
+}
+
+async function loadPosts(tab) {
+  const container = document.getElementById('postsContainer');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+  if (tab === 'discover') {
+    const res = await fetch('/api/users/suggestions/list');
+    const data = await res.json();
+    if (!data.success || !data.users.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">You know everyone!</div><div class="empty-sub">No new people to discover right now.</div></div>`;
+      return;
+    }
+    container.innerHTML = data.users.map(u => `
+      <div class="post-card" style="display:flex;align-items:center;gap:14px;">
+        <div class="avatar" style="width:48px;height:48px;font-size:18px;cursor:pointer;" onclick="visitProfile('${u.username}')">${u.fullName[0]}</div>
+        <div style="flex:1;">
+          <div class="post-user-name" onclick="visitProfile('${u.username}')" style="font-size:15px;">${u.fullName}</div>
+          <div class="post-handle">@${u.username}</div>
+          <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${u.followers?.length || 0} followers</div>
+        </div>
+        <button class="follow-btn" id="follow-${u.username}" onclick="followUser('${u.username}')">Follow</button>
+      </div>
+    `).join('');
+    return;
+  }
+
+  const endpoint = tab === 'explore' ? '/api/posts/explore' : '/api/posts/feed';
+  const res = await fetch(endpoint);
+  const data = await res.json();
+  if (!data.success || !data.posts.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No posts yet</div><div class="empty-sub">Follow people to see their posts here!</div></div>`;
+    return;
+  }
+  container.innerHTML = data.posts.map(p => renderPost(p)).join('');
+}
+
+function renderPost(post) {
+  const u = post.user;
+  const isLiked = post.likes ? post.likes.includes(currentUser._id) : false;
+  const comments = post.comments || [];
+  const timeAgo = getTimeAgo(post.createdAt);
+  const init = u.fullName ? u.fullName[0].toUpperCase() : '?';
+  const commentsHTML = comments.slice(-3).map(c => `
+    <div class="comment-item">
+      <div class="avatar avatar-sm">${c.user?.fullName?.[0] || '?'}</div>
+      <div class="comment-body">
+        <div class="comment-author">@${c.user?.username || 'user'}</div>
+        <div class="comment-text">${escHtml(c.text)}</div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="post-card" id="post-${post._id}">
+      <div class="post-header">
+        <div class="avatar avatar-sm" onclick="visitProfile('${u.username}')" style="cursor:pointer">${init}</div>
+        <div>
+          <div class="post-user-name" onclick="visitProfile('${u.username}')">${u.fullName}</div>
+          <div class="post-handle">@${u.username}</div>
+        </div>
+        <div class="post-time">${timeAgo}</div>
+      </div>
+      ${post.image ? `<img class="post-image" src="${post.image}" alt="post image" onclick="openLightbox('${post.image}')" />` : ''}
+<div class="post-text">${formatContent(post.content)}</div>
+      <div class="post-actions">
+        <button class="post-action-btn ${isLiked ? 'liked' : ''}" id="like-${post._id}" onclick="toggleLike('${post._id}')">
+          ${isLiked ? '❤️' : '🤍'} <span id="likeCount-${post._id}">${post.likes?.length || 0}</span>
+        </button>
+        <button class="post-action-btn" onclick="toggleComments('${post._id}')">
+          💬 <span>${comments.length}</span>
+        </button>
+      </div>
+      <div class="comments-section hidden" id="comments-${post._id}">
+        <div id="commentsList-${post._id}">${commentsHTML}</div>
+        <div class="comment-input-row">
+          <div class="avatar avatar-sm">${currentUser.fullName[0]}</div>
+          <input class="comment-input" type="text" placeholder="Write a comment..." id="commentInput-${post._id}" onkeydown="if(event.key==='Enter')addComment('${post._id}')" />
+          <button class="comment-send" onclick="addComment('${post._id}')">➤</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function createPost() {
+  const content = document.getElementById('postText').value.trim();
+  if (!content) return;
+  const res = await fetch('/api/posts', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content })
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('postText').value = '';
+    const container = document.getElementById('postsContainer');
+    const empty = container.querySelector('.empty-state');
+    if (empty) empty.remove();
+    container.insertAdjacentHTML('afterbegin', renderPost(data.post));
+    showToast('Post shared! 🎉');
+  }
+}
+
+async function toggleLike(postId) {
+  const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    const btn = document.getElementById(`like-${postId}`);
+    btn.classList.toggle('liked', data.liked);
+    btn.innerHTML = `${data.liked ? '❤️' : '🤍'} <span id="likeCount-${postId}">${data.likes}</span>`;
+  }
+}
+
+function toggleComments(postId) {
+  const s = document.getElementById(`comments-${postId}`);
+  s.classList.toggle('hidden');
+  if (!s.classList.contains('hidden')) document.getElementById(`commentInput-${postId}`)?.focus();
+}
+
+async function addComment(postId) {
+  const input = document.getElementById(`commentInput-${postId}`);
+  const text = input.value.trim();
+  if (!text) return;
+  const res = await fetch(`/api/posts/${postId}/comment`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json();
+  if (data.success) {
+    input.value = '';
+    document.getElementById(`commentsList-${postId}`).insertAdjacentHTML('beforeend', `
+      <div class="comment-item">
+        <div class="avatar avatar-sm">${currentUser.fullName[0]}</div>
+        <div class="comment-body">
+          <div class="comment-author">@${currentUser.username}</div>
+          <div class="comment-text">${escHtml(data.comment.text)}</div>
+        </div>
+      </div>`);
+  }
+}
+
+async function loadSuggestions() {
+  const res = await fetch('/api/posts/explore');
+  const data = await res.json();
+  const container = document.getElementById('recentActivity');
+  if (!data.success || !data.posts.length) {
+    container.innerHTML = '<div style="color:#9ca3af;font-size:13px;">No activity yet</div>';
+    return;
+  }
+  const recent = data.posts.slice(0, 5);
+  container.innerHTML = recent.map(p => `
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ccfbf1;">
+      <div class="avatar avatar-sm" style="cursor:pointer;" onclick="visitProfile('${p.user.username}')">${p.user.fullName[0]}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:600;color:#064e3b;cursor:pointer;" onclick="visitProfile('${p.user.username}')">${p.user.fullName}</div>
+        <div style="font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">${p.content.slice(0, 50)}${p.content.length > 50 ? '...' : ''}</div>
+        <div style="font-size:11px;color:#d1d5db;margin-top:2px;">❤️ ${p.likes.length} &nbsp; 💬 ${p.comments.length}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function followUser(username) {
+  const res = await fetch(`/api/users/${username}/follow`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    const btn = document.getElementById(`follow-${username}`);
+    if (btn) { btn.textContent = data.following ? 'Following' : 'Follow'; btn.classList.toggle('following', data.following); }
+    if (data.following) showToast(`Following @${username}! 👋`);
+  }
+}
+
+let searchTimeout;
+async function searchUsers(q) {
+  clearTimeout(searchTimeout);
+  const dd = document.getElementById('searchDropdown');
+  if (!q.trim()) { dd.classList.add('hidden'); return; }
+  searchTimeout = setTimeout(async () => {
+    const res = await fetch(`/api/users/search/query?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!data.users?.length) { dd.classList.add('hidden'); return; }
+    dd.innerHTML = `<div class="search-dd-title">People</div>` + data.users.map(u => `
+      <div class="search-result-item" onclick="visitProfile('${u.username}')">
+        <div class="avatar avatar-sm">${u.fullName[0]}</div>
+        <div>
+          <div class="sr-name">${u.fullName}</div>
+          <div class="sr-handle">@${u.username}</div>
+        </div>
+      </div>`).join('');
+    dd.classList.remove('hidden');
+  }, 300);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.nav-search-wrap')) document.getElementById('searchDropdown').classList.add('hidden');
+  if (!e.target.closest('[id="profileBtn"]') && !e.target.closest('#profileDropdown')) {
+    document.getElementById('profileDropdown').classList.remove('open');
+  }
+});
+
+function visitProfile(username) { window.location.href = `/profile/${username}`; }
+function goProfile() { if (currentUser) visitProfile(currentUser.username); }
+function filterByTag(tag) { document.getElementById('postText').value = '#' + tag + ' '; document.getElementById('postText').focus(); }
+async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/'; }
+function getTimeAgo(d) {
+  const diff = (Date.now() - new Date(d)) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+function formatContent(t) {
+  return escHtml(t).replace(/(#\w+)/g, '<span class="post-tag">$1</span>').replace(/\n/g, '<br>');
+}
+function escHtml(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>
