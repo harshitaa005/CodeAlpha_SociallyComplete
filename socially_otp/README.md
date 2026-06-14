@@ -1,6 +1,6 @@
 # ✦ Socially — Social Media App
 
-A full-stack social media platform with dark navy + indigo theme.
+A full-stack social media platform with dark navy + indigo theme, built as part of the CodeAlpha Internship.
 
 ## 🚀 Tech Stack
 - **Backend**: Node.js + Express.js
@@ -17,35 +17,6 @@ A full-stack social media platform with dark navy + indigo theme.
 | Home Feed | `/home` |
 | Profile | `/profile/:username` |
 
-## ⚡ Setup & Run
-
-### 1. Install dependencies
-```bash
-npm install
-```
-
-### 2. Start MongoDB
-Make sure MongoDB is running locally on port 27017.
-```bash
-mongod
-```
-
-### 3. Seed the database (demo data)
-```bash
-node seed.js
-```
-This creates 6 users with posts, comments, likes, and follow relationships.
-
-**Demo credentials:**
-- Email: `aanya@example.com`
-- Password: `test1234`
-
-### 4. Start the server
-```bash
-node server.js
-```
-Open: http://localhost:3000
-
 ## ✨ Features
 - **Auth**: Signup, login, logout (session-based)
 - **Feed**: For You / Following / Explore tabs
@@ -61,6 +32,48 @@ Open: http://localhost:3000
 
 ## 🎨 Design
 - Dark navy (`#0d1117`) + indigo/purple accent (`#6366f1`)
-- Inspired by the provided Figma-style mockups
 - Syne (display) + Inter (body) typography
 - Glassmorphism sidebar, sticky headers
+
+## ⚡ How to Run Locally
+
+### Step 1 — Download & Extract
+Download the ZIP file and extract it on your computer.
+
+### Step 2 — Install Node.js & MongoDB
+Make sure you have the following installed:
+- [Node.js](https://nodejs.org/) (v16 or above)
+- [MongoDB](https://www.mongodb.com/try/download/community) (Community Edition)
+
+### Step 3 — Install Dependencies
+Open terminal inside the extracted project folder and run:
+```bash
+npm install
+```
+
+### Step 4 — Start MongoDB
+Make sure MongoDB is running on your machine:
+```bash
+mongod
+```
+
+### Step 5 — Seed Demo Data (Optional)
+To load sample users, posts, and relationships:
+```bash
+node seed.js
+```
+**Demo Login Credentials:**
+- Email: `aanya@example.com`
+- Password: `test1234`
+
+### Step 6 — Start the App
+```bash
+node server.js
+```
+Then open your browser and go to:
+```
+http://localhost:3000
+```
+
+---
+Made with ❤️ by Harshita | CodeAlpha Internship
